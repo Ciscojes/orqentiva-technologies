@@ -48,7 +48,11 @@ def main():
         started = False
         engine = None
         try:
-            run([pg_ctl, "-D", str(data), "-l", str(path / "postgres.log"), "-o", f"-h 127.0.0.1 -p {port}", "-w", "start"])
+            options = f"-h 127.0.0.1 -p {port}"
+            if os.name != "nt":
+                # Use the private test directory instead of the system socket directory.
+                options += f' -k "{path}"'
+            run([pg_ctl, "-D", str(data), "-l", str(path / "postgres.log"), "-o", options, "-w", "start"])
             started = True
             os.environ["DATABASE_URL"] = f"postgresql+psycopg://qa@127.0.0.1:{port}/postgres"
             os.environ["AUTH_COOKIE_SECURE"] = "false"

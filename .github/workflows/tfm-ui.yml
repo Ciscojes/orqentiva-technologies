@@ -25,8 +25,6 @@ jobs:
       - run: >-
           python -m pip install --only-binary=:all: -r requirements-dev.txt playwright==1.55.0
       - run: google-chrome --version
-      - name: Comprobar migraciones y concurrencia en PostgreSQL temporal
-        run: python scripts/verify_postgres.py --postgres-bin "$(pg_config --bindir)"
       - run: npm ci --ignore-scripts && npm run build
         working-directory: frontend
       - run: python scripts/prepare_tfm_demo.py
@@ -44,3 +42,6 @@ jobs:
           name: capturas-tfm
           path: evidence/*.png
           retention-days: 14
+      - name: Comprobar migraciones y concurrencia en PostgreSQL temporal
+        if: always()
+        run: python scripts/verify_postgres.py --postgres-bin "$(pg_config --bindir)"
