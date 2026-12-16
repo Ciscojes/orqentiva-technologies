@@ -1,0 +1,41 @@
+name: Recorrido TFM
+on:
+  push:
+    branches: ["tfm/validacion-reservas-20261215"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      EMBEDDINGS_PROVIDER: none
+      LLM_API_KEY: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: python -m pip install --only-binary=:all: -r requirements-dev.txt playwright==1.55.0
+      - run: python -m playwright install chromium --only-shell
+      - run: npm ci --ignore-scripts && npm run build
+        working-directory: frontend
+      - run: python scripts/prepare_tfm_demo.py
+      - name: Validar políticas y reservas locales
+        run: |
+          export DATABASE_URL="sqlite:///$PWD/tfm-demo.sqlite3"
+          python -m uvicorn app.main:app --host 127.0.0.1 --port 8002 &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8002/health
+          python scripts/check_booking_ui.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-tfm
+          path: evidence/*.png
+          retention-days: 14
