@@ -2,6 +2,8 @@
 
 **15 de diciembre de 2026** · Caso práctico con dos barberías ficticias en Costa Rica.
 
+[Presentación de nueve diapositivas](ORQENTIVA-TFM.html). Descarga el HTML y ábrelo en el navegador. Las flechas cambian de diapositiva y N muestra las notas para ensayar. Imprime en horizontal para guardar una copia en PDF.
+
 ## Problema y objetivo
 
 Una barbería recibe preguntas sobre cancelaciones mientras coordina citas por mensajes. Si se mezclan políticas de dos locales o se promete un turno ocupado, el cliente obtiene información incorrecta. El objetivo del MVP es que cada negocio gestione su propia agenda y publique sus condiciones, y que el visitante pueda consultar una fuente y confirmar una cita disponible. La evaluación mide comportamiento técnico. No hay datos comerciales para estimar ventas ni ahorro de tiempo.
@@ -42,7 +44,7 @@ Una barbería recibe preguntas sobre cancelaciones mientras coordina citas por m
 
 Para preparar la demo, seguir la [guía de ejecución](../README.md#demostración-aislada-para-el-evaluador). Usar datos ficticios y una base nueva. El guion propone acciones para la exposición, incluidas algunas manuales.
 
-## Evidencia de la revisión
+## Evidencia de la revisión inicial
 
 | Comprobación | Resultado | Registro |
 | --- | --- | --- |
@@ -58,8 +60,27 @@ Se midió el ancho del documento en inicio, política, selección de turno, conf
 
 La [automatización](../.github/workflows/tfm-ui.yml) prepara la demo desde cero en un entorno temporal, compila la interfaz y ejecuta FastAPI únicamente en 127.0.0.1. Requiere Chrome y Playwright. El script genera PNG locales en `evidence/`. No ejecutarlo contra una base habitual. La integración PostgreSQL crea su propio clúster y lo detiene al terminar.
 
-### Alcance pendiente
+## Validación complementaria del 15 de diciembre
 
-- En el recorrido visual se desactivaron el LLM externo y los embeddings. Las [mediciones previas](VERIFICACION_TFM.md) con modelos reales corresponden a otras ejecuciones. Conviene repetir la evaluación con preguntas inéditas y medir por separado recuperación, fidelidad de respuesta y latencia.
-- Verificar Safari, dispositivos físicos, navegación por teclado y lectores de pantalla. La ausencia de desplazamiento horizontal no certifica accesibilidad.
-- El piloto de WhatsApp permanece fuera de la demostración. No se activó Meta ni se realizó un despliegue.
+Versión `3414283`. Datos ficticios y servicios temporales en la máquina de pruebas.
+
+| Prueba | Resultado |
+| --- | --- |
+| [Python y frontend](https://github.com/Ciscojes/orqentiva-technologies/actions/runs/49692650067) | 261 pruebas aprobadas, compilación y lint correctos. |
+| [Chrome y WebKit](https://github.com/Ciscojes/orqentiva-technologies/actions/runs/49692650061) | Seis vistas en dos tamaños por motor. Cero infracciones detectadas por las reglas seleccionadas de axe-core y cero desbordamientos horizontales. PostgreSQL temporal superó las pruebas. |
+| [Safari 27.2 en macOS](https://github.com/Ciscojes/orqentiva-technologies/actions/runs/49692263191) | Portada, ancho, cambio al inglés y apertura del formulario de acceso. Esta prueba estática no inició sesión ni creó reservas. |
+| [MiniLM y Qwen 2.5](https://github.com/Ciscojes/orqentiva-technologies/actions/runs/49692650078) | La búsqueda híbrida incluyó la fuente en 32 de 32 casos con contexto amplio y en 26 de 32 con cuatro párrafos. El modelo citó la fuente y respetó los dos plazos en pruebas separadas con párrafos conocidos. |
+
+En la [primera extracción](https://github.com/Ciscojes/orqentiva-technologies/actions/runs/49692263033) Qwen 2.5 de 1.500 millones de parámetros propuso «Corte» como nombre del cliente. La validación ahora descarta nombres inferidos iguales a un servicio o profesional. El cliente puede indicar su nombre en el paso correspondiente. Al repetir la prueba el modelo conservó servicio, profesional y hora. Las reglas completaron la fecha. El ensayo en CPU permitió 90 segundos por llamada. La aplicación conserva 8 segundos. La prueba no mide latencia de producción ni valida al proveedor configurado en el equipo del usuario.
+
+Axe detectó un contraste de 4,2 a 1 en el párrafo de presentación de la empresa. Se oscureció el texto. El recorrido comprueba el enlace para saltar al contenido y el uso de Enter y Escape en el menú estrecho. La revisión automática no certifica conformidad completa con WCAG.
+
+### Protocolo pendiente en dispositivos físicos
+
+Usar una demo aislada con datos ficticios. Registrar modelo, versión del sistema, navegador, fecha y resultado de cada prueba.
+
+1. En Safari de iPhone con VoiceOver y Chrome de Android con TalkBack, recorrer la cabecera, el menú, el chat y el formulario. Revisar orden de lectura y nombres de los controles.
+2. Ampliar el texto al 200 %, girar el dispositivo y abrir el teclado. Comprobar la visibilidad del foco y del botón de confirmación.
+3. Consultar las políticas de Alfa y Beta. El lector debe anunciar el párrafo y su fuente. Comprobar los plazos de 24 y 48 horas.
+4. Reservar con datos ficticios y comprobar el anuncio de confirmación. Intentar el mismo turno desde una segunda sesión y elegir otra hora tras el conflicto.
+5. Registrar incidencias sin datos personales ni credenciales. El piloto de WhatsApp y el despliegue permanecen fuera de la demostración.
