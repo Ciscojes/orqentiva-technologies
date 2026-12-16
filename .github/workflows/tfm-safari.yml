@@ -1,0 +1,31 @@
+name: Safari de escritorio
+on:
+  push:
+    branches: ["tfm/validacion-reservas-20261215"]
+    paths: [".github/workflows/tfm-safari.yml", "scripts/check_safari.py", "frontend/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  safari:
+    runs-on: macos-15
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install selenium
+      - run: npm ci --ignore-scripts && npm run build
+        working-directory: frontend
+      - name: Navegación en Safari con el sitio local
+        run: |
+          safaridriver --version
+          sudo safaridriver --enable
+          python -m http.server 8090 --bind 127.0.0.1 --directory frontend/dist &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          python scripts/check_safari.py

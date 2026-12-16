@@ -173,6 +173,10 @@ function App() {
   return (
     <>
       {/* CABECERA Y NAVEGACIÓN */}
+      <a className="skip-content" href="#contenido" onClick={event => {
+        event.preventDefault();
+        document.getElementById("contenido")?.focus();
+      }}>{language === "es" ? "Saltar al contenido" : "Skip to content"}</a>
       <header ref={headerRef} className="header" onKeyDown={event => {
         if (event.key === "Escape" && menuOpen) { setMenuOpen(false); menuButton.current?.focus(); }
       }}>
@@ -220,7 +224,7 @@ function App() {
         </div>
       </header>
 
-      <main className={privateView ? "private-main" : "public-main"}>
+      <main id="contenido" tabIndex={-1} className={privateView ? "private-main" : "public-main"}>
         {hash.startsWith("#reservar/") ? <PublicBooking key={hash} business={hash.slice("#reservar/".length)} language={language}/> : privateView ? <>
           <div className="private-breadcrumb"><a href="#home">← {t.back}</a></div>
           <AccessPanel language={language} locationHash={hash} onSessionChange={onSessionChange} />

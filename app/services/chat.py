@@ -73,7 +73,7 @@ def current_day(state: State) -> date:
 
 def understand(state: State):
     """Propuesta opcional del LLM; vacía si no está activo o si falla."""
-    if not state.get("use_llm"):
+    if not state.get("use_llm") or state["turn"].draft.step == "contact":
         return {"hints": {}}
     turn = state["turn"]
     return {"hints": llm.extract(turn.message, state["menu"], current_day(state), turn.language)}
@@ -193,7 +193,8 @@ workflow = builder.compile()
 
 def run_chat(business_id: str, turn: Turn, session, use_llm: bool = False, ask_contact: bool = True):
     menu = public_catalog(session, business_id)
-    if turn.mode == 'knowledge' or policy_question(turn.message):
+    # A contact address may itself contain a policy keyword, e.g. pago@example.com.
+    if turn.mode == 'knowledge' or (turn.draft.step != "contact" and policy_question(turn.message)):
         return answer(session, business_id, turn.message, turn.language, menu['name'], use_llm)
     with tracing_context(enabled=False):
         result = workflow.invoke({"business":business_id,"turn":turn,"menu":menu,"use_llm":use_llm,

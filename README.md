@@ -151,7 +151,7 @@ npm run lint
 
 Las pruebas pytest utilizan SQLite temporal. verify_postgres inicia un PostgreSQL temporal limitado a este equipo, valida migraciones y flujos, y lo detiene. No utiliza .env ni la base habitual.
 
-Resultado consolidado: 240 pruebas aprobadas, incluidas 30 de aceptación, las del LLM y del RAG con el modelo simulado, las reglas de fecha y hora con fecha fija y la vigilancia de capas. También se comprobó PostgreSQL temporal y la compilación y lint del frontend. Consulte la [verificación consolidada](docs/VERIFICACION_TFM.md) para el estado vigente y la [evaluación inicial](docs/evaluation-012/informe-evaluacion.md) como evidencia histórica.
+La [memoria técnica y guía de defensa](docs/DEFENSA_TFM.md) reúne los resultados del 15 de diciembre de 2026, con 260 pruebas Python aprobadas, compilación, lint, PostgreSQL temporal y recorrido de reservas en dos tamaños de pantalla. Las [verificaciones anteriores](docs/VERIFICACION_TFM.md) se conservan como evidencia histórica.
 
 ### Evaluación de la extracción del chat
 

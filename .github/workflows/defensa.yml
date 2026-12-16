@@ -1,0 +1,17 @@
+name: Defensa del TFM
+on:
+  push:
+    branches: ["tfm/validacion-reservas-20261215"]
+    paths: ["docs/ORQENTIVA-TFM.html", "scripts/check_defense.py", ".github/workflows/defensa.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  slides:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m venv .test-env
+      - run: .test-env/bin/pip install playwright==1.55.0
+      - run: .test-env/bin/python scripts/check_defense.py

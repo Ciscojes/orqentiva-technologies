@@ -98,7 +98,10 @@ def validate(data: dict, menu: dict, today: date) -> dict:
         result["day"] = hints.day
     if hints.clock:
         result["clock"] = hints.clock
-    if hints.name and valid_name(hints.name.strip()):
+    # A model may copy the requested service or professional into the customer field.
+    # Ask for the name explicitly in ambiguous cases. The name step accepts direct input.
+    catalog_names = {item["name"].strip().casefold() for item in menu["services"] + menu["team"]}
+    if hints.name and valid_name(hints.name.strip()) and hints.name.strip().casefold() not in catalog_names:
         result["name"] = hints.name.strip()
     return result
 
@@ -142,11 +145,14 @@ def request_json(system: str, context: dict) -> dict | None:
         content = re.sub(r"(?:^```(?:json)?\s*)|(?:\s*```$)", "", content.strip())
         data = json.loads(content)
     except httpx.HTTPStatusError as exc:
-        # El cuerpo de error del proveedor explica la causa (clave, modelo, límite); nunca incluye la clave.
-        logger.warning("LLM: el proveedor respondió %s: %s", exc.response.status_code, exc.response.text[:300])
+        # Only record a controlled diagnostic, never the provider response body.
+        status_code = exc.response.status_code
+        reason = {401: "Invalid API Key or authentication rejected",
+                  403: "Access denied", 429: "Rate or quota limit"}.get(status_code, "Provider error")
+        logger.warning("LLM: HTTP %s (%s)", status_code, reason)
         return None
     except httpx.HTTPError as exc:
-        logger.warning("LLM: no se pudo conectar con %s (%s)", os.getenv("LLM_BASE_URL", DEFAULT_BASE_URL), type(exc).__name__)
+        logger.warning("LLM: fallo de conexión (%s)", type(exc).__name__)
         return None
     except (KeyError, IndexError, TypeError, ValueError):
         logger.warning("LLM: respuesta sin JSON válido; se usa el modo sin LLM")
@@ -202,5 +208,5 @@ def extract(message: str, menu: dict, today: date, language: str) -> dict:
     if data is None:
         return {}
     hints = validate(data, menu, today)
-    logger.info("LLM: propuso %s; válido tras comprobar el catálogo: %s", data, hints)
+    logger.info("LLM: campos validados %s", sorted(hints))
     return hints
