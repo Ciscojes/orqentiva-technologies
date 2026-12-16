@@ -142,8 +142,11 @@ def request_json(system: str, context: dict) -> dict | None:
         content = re.sub(r"(?:^```(?:json)?\s*)|(?:\s*```$)", "", content.strip())
         data = json.loads(content)
     except httpx.HTTPStatusError as exc:
-        # El cuerpo de error del proveedor explica la causa (clave, modelo, límite); nunca incluye la clave.
-        logger.warning("LLM: el proveedor respondió HTTP %s", exc.response.status_code)
+        # Only record a controlled diagnostic, never the provider response body.
+        status_code = exc.response.status_code
+        reason = {401: "Invalid API Key or authentication rejected",
+                  403: "Access denied", 429: "Rate or quota limit"}.get(status_code, "Provider error")
+        logger.warning("LLM: HTTP %s (%s)", status_code, reason)
         return None
     except httpx.HTTPError as exc:
         logger.warning("LLM: fallo de conexión (%s)", type(exc).__name__)
