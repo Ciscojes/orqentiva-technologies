@@ -30,7 +30,7 @@ jobs:
         run: |
           docker run --rm -d --name tfm-llm -p 127.0.0.1:11434:11434 ollama/ollama:0.6.8
           trap 'docker stop tfm-llm' EXIT
-          curl --retry 12 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:11434/
-          docker exec tfm-llm ollama pull "$LLM_MODEL" > /dev/null 2>&1
+          curl --retry 12 --retry-all-errors --retry-delay 1 -fsS http://127.0.0.1:11434/
+          docker exec tfm-llm ollama pull "$LLM_MODEL" > pull.log 2>&1 || { tail -c 400 pull.log; exit 1; }
           curl -fsS http://127.0.0.1:11434/api/generate -d '{"model":"qwen2.5:1.5b","prompt":"","stream":false}'
           python scripts/check_tfm_models.py

@@ -6,6 +6,9 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app import llm
 
+# Reserve a longer timeout for the CPU-only evaluation, keeping the app default intact.
+llm.TIMEOUT_SECONDS = 90
+
 menu = {"services": [{"id": 1, "name": "Corte"}], "team": [{"id": 2, "name": "Ana"}]}
 fields = llm.extract("Quiero un corte con Ana el 2027-01-15 a las 10:00", menu, date(2027, 1, 10), "es")
 print("Extracción", fields)
