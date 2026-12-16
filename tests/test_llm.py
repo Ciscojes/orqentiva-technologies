@@ -229,3 +229,10 @@ def test_startup_reports_llm_status(client, llm_on, caplog):
     with caplog.at_level(logging.INFO, logger=llm.logger.name), TestClient(app):
         pass
     assert "LLM activo: modelo test-model" in caplog.text
+
+
+def test_service_or_professional_is_not_an_inferred_customer():
+    today = datetime.now(LOCAL).date()
+    for ambiguous in ("  corte RECTO ", "ANA"):
+        assert "name" not in llm.validate({"name": ambiguous}, MENU, today)
+    assert llm.validate({"name": "Lucía"}, MENU, today)["name"] == "Lucía"

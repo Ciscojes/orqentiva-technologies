@@ -98,7 +98,10 @@ def validate(data: dict, menu: dict, today: date) -> dict:
         result["day"] = hints.day
     if hints.clock:
         result["clock"] = hints.clock
-    if hints.name and valid_name(hints.name.strip()):
+    # A model may copy the requested service or professional into the customer field.
+    # Ask for the name explicitly in ambiguous cases. The name step accepts direct input.
+    catalog_names = {item["name"].strip().casefold() for item in menu["services"] + menu["team"]}
+    if hints.name and valid_name(hints.name.strip()) and hints.name.strip().casefold() not in catalog_names:
         result["name"] = hints.name.strip()
     return result
 

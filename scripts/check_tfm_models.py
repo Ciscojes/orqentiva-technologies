@@ -21,4 +21,15 @@ for hours in (24, 48):
     answers.append(bool(result and result["answer"] and str(hours) in result["answer"]
                         and result["source_ids"] == ["p1"]))
 assert fields.get("service_id") == 1 and fields.get("professional_id") == 2
+assert "name" not in fields, "No se proporcionó nombre del cliente"
 assert all(answers)
+
+# Verify the combined graph as well. Explicit dates are resolved by the date rules.
+from app.services.chat import Turn, interpret
+state = {"turn": Turn(message="Quiero un corte con Ana el 2027-01-15 a las 10:00"),
+         "menu": {"services": menu["services"], "team": [{**menu["team"][0], "service_ids": [1]}]},
+         "today": date(2027, 1, 10), "hints": fields}
+draft = interpret(state)["draft"]
+print("Reglas y modelo", draft.day, draft.clock, draft.service_id, draft.professional_id)
+assert draft.day == date(2027, 1, 15) and draft.clock == "10:00"
+assert draft.service_id == 1 and draft.professional_id == 2 and not draft.name
