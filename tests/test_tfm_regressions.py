@@ -3,9 +3,19 @@ import logging
 from datetime import date
 
 import httpx
+import pytest
 
 from app import llm
 from app.services import chat, knowledge
+
+
+@pytest.fixture
+def isolated_log(monkeypatch, caplog):
+    # Alembic can reconfigure application loggers during migration tests.
+    logger = logging.Logger("tfm.llm", level=logging.INFO)
+    logger.addHandler(caplog.handler)
+    monkeypatch.setattr(llm, "logger", logger)
+    return caplog
 
 
 def test_contact_stays_local_even_if_address_contains_policy_term(monkeypatch):
@@ -21,14 +31,14 @@ def test_contact_stays_local_even_if_address_contains_policy_term(monkeypatch):
     assert result["proposal"] is None
 
 
-def test_response_values_not_logged(monkeypatch, caplog):
+def test_response_values_not_logged(monkeypatch, isolated_log):
     monkeypatch.setenv("LLM_API_KEY", "simulada")
     monkeypatch.setenv("LLM_MODEL", "simulado")
     monkeypatch.setattr(llm, "request_json", lambda *_: {"name": "Persona Demo"})
-    with caplog.at_level(logging.INFO, logger=llm.logger.name):
-        fields = llm.extract("Soy Persona Demo", {"services": [], "team": []}, date(2026, 12, 15), "es")
+    fields = llm.extract("Soy Persona Demo", {"services": [], "team": []}, date(2026, 12, 15), "es")
     assert fields["name"] == "Persona Demo"
-    assert "Persona Demo" not in caplog.text
+    assert "name" in isolated_log.text
+    assert "Persona Demo" not in isolated_log.text
 
 
 def test_duplicate_document_titles_keep_different_paragraphs():
@@ -37,7 +47,7 @@ def test_duplicate_document_titles_keep_different_paragraphs():
     assert knowledge.fuse([(1, one)], [(1, two), (0.8, dict(one))]) == [one, two]
 
 
-def test_provider_body_not_logged(monkeypatch, caplog):
+def test_provider_body_not_logged(monkeypatch, isolated_log):
     monkeypatch.setenv("LLM_MODEL", "simulado")
     request = httpx.Request("POST", "https://example.test/chat")
     response = httpx.Response(401, request=request, text="Private content: demo@example.com")
@@ -46,7 +56,6 @@ def test_provider_body_not_logged(monkeypatch, caplog):
         raise httpx.HTTPStatusError("Unauthorized", request=request, response=response)
 
     monkeypatch.setattr(llm, "call_model", rejected)
-    with caplog.at_level(logging.WARNING, logger=llm.logger.name):
-        assert llm.request_json("test", {}) is None
-    assert "401" in caplog.text
-    assert "demo@example.com" not in caplog.text
+    assert llm.request_json("test", {}) is None
+    assert "401" in isolated_log.text
+    assert "demo@example.com" not in isolated_log.text
