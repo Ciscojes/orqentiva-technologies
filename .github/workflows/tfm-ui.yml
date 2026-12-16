@@ -36,12 +36,6 @@ jobs:
           trap 'kill "$pid"' EXIT
           curl --retry 15 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8002/health
           python scripts/check_booking_ui.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: capturas-tfm
-          path: evidence/*.png
-          retention-days: 14
       - name: Comprobar migraciones y concurrencia en PostgreSQL temporal
         if: always()
         run: python scripts/verify_postgres.py --postgres-bin "$(pg_config --bindir)"

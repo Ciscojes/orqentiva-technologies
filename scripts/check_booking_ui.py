@@ -1,5 +1,4 @@
 """Check a fresh local TFM demo on loopback. Never point this at a real business."""
-from base64 import b64encode
 from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -17,13 +16,6 @@ def capture(page, name):
     page.screenshot(path=OUTPUT / f"{width}-{name}.png", full_page=True)
     excess = page.evaluate("document.documentElement.scrollWidth - innerWidth")
     print(width, name, "horizontal overflow", excess, flush=True)
-    if name in {"turno", "confirmacion", "admin", "alfa", "inicio"}:
-        preview = page.context.browser.new_page()
-        png = (OUTPUT / f"{width}-{name}.png").read_bytes()
-        preview.set_content('<img style="width:300px" src="data:image/png;base64,' + b64encode(png).decode() + '">')
-        data = preview.locator("img").screenshot(type="jpeg", quality=58)
-        print(f"Preview {width}-{name} " + b64encode(data).decode(), flush=True)
-        preview.close()
     assert excess <= 1, (name, excess)
 
 
