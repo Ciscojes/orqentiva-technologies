@@ -420,7 +420,7 @@ footer {
 .contact-form select:focus,
 .contact-form textarea:focus {
   border-color: #93c5fd;
-  box-shadow: 0 0 0 3px rgba(54, 198, 192, 0.16);
+  box-shadow: 0 0 0 3px rgba(33, 87, 163, 0.16);
 }
 
 /* Área del mensaje */
@@ -666,7 +666,7 @@ html { scroll-padding-top: calc(var(--header-height, 140px) + 12px); }
 .video-frame video::cue { font-family: Inter, Arial, sans-serif; background: #10253dd9; color: #fff; }
 .video-poster { position: relative; padding: 0; border: 0; background: none; }
 .video-poster img { object-fit: cover; }
-.video-poster::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #10253d00 45%, #10253d99); }
+.video-poster::after { content: ""; position: absolute; inset: 0; background: #10253d33; }
 .video-play { position: absolute; left: 50%; top: 50%; z-index: 1; display: grid; place-items: center; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%; background: #93c5fd; color: #10253d; box-shadow: 0 10px 30px #091a2c66; transition: transform .2s ease; }
 .video-play svg { margin-left: 4px; }
 .video-poster:hover .video-play, .video-poster:focus-visible .video-play { transform: scale(1.08); }

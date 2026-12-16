@@ -165,7 +165,7 @@ def fuse(*rankings):
     scores, order = {}, {}
     for ranking in rankings:
         for position, (_, source) in enumerate(ranking):
-            key = (source["title"], source["paragraph"])
+            key = (source["title"], source["paragraph"], source["quote"])
             scores[key] = scores.get(key, 0.0) + 1.0 / (RRF_K + position + 1)
             order.setdefault(key, source)
     return [order[key] for key in sorted(scores, key=lambda key: scores[key], reverse=True)]

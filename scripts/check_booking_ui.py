@@ -50,7 +50,7 @@ def booking(page, index):
 
 
 with sync_playwright() as pw:
-    browser = pw.chromium.launch()
+    browser = pw.chromium.launch(channel="chrome")
     for i, (width, height) in enumerate([(1440, 900), (390, 844)]):
         page = browser.new_page(viewport={"width": width, "height": height}, reduced_motion="reduce")
         page.set_default_timeout(10000)
