@@ -18,10 +18,10 @@ def capture(page, name):
     excess = page.evaluate("document.documentElement.scrollWidth - innerWidth")
     print(width, name, "horizontal overflow", excess, flush=True)
     if name in {"turno", "confirmacion", "admin", "alfa", "inicio"}:
-        preview = page.context.new_page()
+        preview = page.context.browser.new_page()
         png = (OUTPUT / f"{width}-{name}.png").read_bytes()
-        preview.set_content('<img style="width:360px" src="data:image/png;base64,' + b64encode(png).decode() + '">')
-        data = preview.locator("img").screenshot(type="jpeg", quality=65)
+        preview.set_content('<img style="width:300px" src="data:image/png;base64,' + b64encode(png).decode() + '">')
+        data = preview.locator("img").screenshot(type="jpeg", quality=58)
         print(f"Preview {width}-{name} " + b64encode(data).decode(), flush=True)
         preview.close()
     assert excess <= 1, (name, excess)
